@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+version() {
+    local value
+    value=$(git -C "$1" describe --tags --match 'v[0-9]*' --always --dirty 2>/dev/null) || value='(devel)'
+    if [[ $value =~ ^[0-9a-f]+(-dirty)?$ ]]; then
+        value=devel-$value
+    fi
+    printf '%s' "$value"
+}
+library=$(go list -m -f '{{.Dir}}' go.yaml.in/yaml/v4)
+printf '%s %s\n' "-X main.buildCLIVersion=$(version .)" "-X main.buildLibraryVersion=$(version "$library")"

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+library=$(go list -m -f '{{.Dir}}' go.yaml.in/yaml/v4)
+scratch=$(mktemp -d "${TMPDIR:-/tmp}/go-yaml-tidy.XXXXXX")
+trap 'rm -rf -- "$scratch"' EXIT
+cp go.mod go.sum "$scratch"
+export GOWORK=off
+go mod edit -modfile="$scratch/go.mod" "-replace=go.yaml.in/yaml/v4=$library"
+go mod tidy -modfile="$scratch/go.mod"
+go mod edit -modfile="$scratch/go.mod" -dropreplace=go.yaml.in/yaml/v4
+if [[ ${1:-} == -diff ]]; then
+    diff -u go.mod "$scratch/go.mod"
+    diff -u go.sum "$scratch/go.sum"
+else
+    cp "$scratch/go.mod" "$scratch/go.sum" .
+fi

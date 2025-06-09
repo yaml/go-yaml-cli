@@ -1,0 +1,685 @@
+# CLImiT release that introduced this definition format.
+climit: v0.2.0
+
+# Application name displayed in the TUI and used as the session version key.
+title: go-yaml
+
+# How CLImiT reads CLI arguments and builds pane commands and previews.
+command:
+  # Flag names that take a value, with the leading dashes removed.
+  value-flags: [o, option, C, config, plugin, type, f, from]
+
+  # TUI launch flag names rejected in saved pane argument lists.
+  startup-flags: [tui, session]
+
+  # Input operand used in command previews when no literal input is supplied.
+  input-file: .go-yaml/input.yaml
+
+  # Move the format flag after other flags in the displayed command.
+  format-last: true
+
+  # Flag that carries individual option names or name=value pairs.
+  options-flag: -o
+
+  # Flag followed by a YAML argument containing the resolved settings section.
+  settings-flag: --plugin
+
+  # Alternate CLI flag spellings mapped to the canonical forms for parsing.
+  flag-aliases: {--option: -o, -C: --config, -f: --from, -l: --long}
+
+  # Additional pane fields parsed from CLI arguments.
+  # field is the stored key, kind is its type, and args lists the argv tokens.
+  # Text replaces {value}. A switch emits its args when true.
+  fields:
+  - {field: from, kind: text, args: [--from, '{value}']}
+  - {field: config, kind: text, args: [--config, '{value}']}
+  - {field: long, kind: switch, args: [--long]}
+
+# Browser page, browser worker, and links used by the terminal TUI.
+site:
+  # Base URL used by the terminal TUI's Web and Share actions.
+  share-base-url: https://yaml.github.io/go-yaml/tui/
+
+  # Source repository link used by the application title.
+  repository-url: https://github.com/yaml/go-yaml
+
+  # Browser page title.
+  title: go-yaml CLI
+
+  # Accessible label for the browser terminal.
+  terminal-label: YAML CLI
+
+  # Heading for the browser page's help dialog.
+  guide-title: go-yaml Browser CLI Guide
+
+  # Name used to connect the browser page to the application's WASM bridge.
+  bridge: yaml
+
+  # Browser editor syntax mode and suffix for temporary editor files.
+  language: yaml
+
+  # Ctrl-key letters left to the browser or operating system.
+  reserved-keys: [c, n, q, v]
+
+  # Ctrl-key letters explicitly routed to the TUI by the browser frontend.
+  control-keys: [g, h, l, o, p, r, s, t, x]
+
+  # Ctrl-key letters whose help lines are omitted in the browser TUI.
+  hidden-help-keys: [c, n, q, t, v, z]
+
+  # Additional help text appended to the in-terminal Help pane in the browser.
+  help: |-
+    Browser-reserved shortcuts: use toolbar icons.
+    Use browser copy and paste commands.
+    Session saved in this browser.
+
+  # Environment variables set in the browser WASM processor.
+  # HOME is the home directory, PATH is the executable search path,
+  # USER is the user name, TMPDIR is for temporary files, and EDITOR is
+  # the preferred editor.
+  environment:
+    HOME: /home/yaml
+    PATH: /usr/local/bin:/usr/bin:/bin
+    USER: yaml
+    TMPDIR: /tmp
+    EDITOR: vim
+
+# Footer text inside the Options panels.
+panel-hints:
+  # Legend displayed below the output-specific settings.
+  output: '[+] true  [-] false [ ] default'
+
+  # Editing hint for either Options panel in the browser.
+  browser: 'Pencil button: Edit options'
+
+  # Editing hint for either Options panel in the terminal.
+  terminal: 'Ctrl-V: Edit options in Vim'
+
+  # Closing hint for either Options panel on both platforms.
+  close: 'Esc: Close options pane'
+
+# Ordered rows in the Options panels.
+# field identifies a setting or action. label is the displayed text.
+# heading adds a section title. gap adds a blank row before the item.
+# terminal-only hides the item in the browser.
+panels:
+  # Workspace-wide settings and the action to reset the session.
+  global:
+  - {field: live, label: Live run, terminal-only: true}
+  - {field: mouse, label: Mouse support, gap: true, terminal-only: true}
+  - {field: layout, label: Layout, gap: true}
+  - {field: layover, label: Modal layover, gap: true}
+  - {field: reset, label: Full Reset, gap: true}
+
+  # Settings and actions for the focused output pane.
+  # kind selects a widget or value type. Without a kind, a field with
+  # choices uses a menu. group assigns the row to a copy-settings category.
+  # choices lists menu labels in order, with the inherited choice first.
+  # args lists argv tokens, with {value} replaced by the stored value.
+  output:
+  - {heading: Options}
+  - field: version-defaults
+    label: Version defaults
+    kind: preset
+    choices: [none, v2, v3, v4]
+    args: [-o, '{value}']
+
+    # Selecting a preset populates these fields from the host's defaults.
+    applies: [indent, line-width, compact-seq-indent, unicode, unique-keys]
+
+    # Clear these stored overrides when applying the preset.
+    resets: [quote-preference]
+
+  # Expand the boolean controls declared in options.
+  - {field: booleans, kind: toggles, group: Options}
+  - field: indent
+    label: Indent
+    kind: integer
+    choices: [default, 2, 3, 4, 5, 6, 7, 8, 9]
+    args: [-o, 'indent={value}']
+  - field: line-width
+    label: Line width
+    kind: integer
+
+    # Permit typed integers beyond the menu's listed widths.
+    custom: true
+    choices: [default, Unlimited, 40, 60, 80, 100, 120, 160]
+
+    # Map a displayed label to the value stored and passed to the CLI.
+    values: {Unlimited: -1}
+
+    # Alternate option names accepted when reading CLI arguments.
+    aliases: [width]
+    args: [-o, 'line-width={value}']
+  - field: line-break
+    label: Line break
+    group: Options
+    choices: [default, ln, cr, crln]
+    args: [-o, 'line-break={value}']
+  - field: quote-preference
+    label: Quote preference
+    group: Options
+    choices: [default, single, double, legacy]
+    args: [-o, 'quote-preference={value}']
+  - {heading: API, gap: true}
+  - field: type
+    group: API
+    kind: text
+    label: Type
+    args: [--type, '{value}']
+  - field: input-api
+    group: API
+    label: Input API
+    choices: [Load, Decode, Unmarshal]
+
+    # Map menu labels to boolean field keys and corresponding --flags.
+    flags: {Decode: decode, Unmarshal: unmarshal}
+
+    # First matching rule sets the displayed choice for stored flag combos.
+    # when lists the required flags, and value is the label to display.
+    prefer: [{when: [unmarshal], value: Unmarshal}]
+  - field: output-api
+    group: API
+    label: Output API
+    choices: [Dump, Encode, Marshal]
+    flags: {Encode: encode, Marshal: marshal}
+
+    # All tests in when must match. A leading ! tests for a flag being unset.
+    prefer:
+    - {when: [decode, '!unmarshal', encode], value: Encode}
+    - {when: [marshal], value: Marshal}
+  - {heading: Plugins, gap: true}
+
+  # Expand settings-controls for the named settings section.
+  - {field: plugins, kind: controls}
+
+  # Buttons invoke the pane's copy-settings and reset actions.
+  - {field: copy, kind: button, label: Copy Settings, gap: true}
+  - {field: reset, kind: button, label: Reset Output Options, gap: true}
+
+# Ordered categories shown by Copy Settings.
+copy-settings: [Options, API, Plugins]
+
+# Extra stored fields copied for each category, in addition to grouped rows.
+copy-fields:
+  Options: [version-defaults, indent, line-width, from, long, config]
+  Plugins: [plugins]
+
+# Ordered buttons in the TUI header.
+# Each entry binds an action to its visible label. terminal-only hides the
+# button in the browser.
+header:
+- {action: config, label: Options}
+- {action: help, label: Help}
+- {action: web, label: Web, terminal-only: true}
+- {action: share, label: Share}
+
+# Initial workspace layout ID.
+layout: grid
+
+# Minimum, initial, and maximum workspace fractions reserved for content
+# when an Options panel sits alongside it.
+split: {min: 0.2, default: 0.7, max: 0.8}
+
+# Open Help and Options over the workspace by default.
+layover: true
+
+# Enable terminal mouse interaction by default.
+mouse: true
+
+# Rerun outputs automatically after input or configuration changes.
+live: true
+
+# Maximum number of output panes.
+max-outputs: 12
+
+# Initial panes in display order, using the IDs declared in formats.
+outputs:
+- yaml-preserved
+- json-pretty
+- events
+- nodes
+
+# Available layouts in the order used by the layout switcher.
+layouts:
+- Columns
+- Stacked
+- Rows
+- Grid
+
+# Selectable output formats in menu order.
+# id is the saved and processor-facing identifier. label is the menu text.
+# flag is the emitted CLI spelling. aliases are other accepted spellings.
+formats:
+- id: yaml
+  label: YAML
+  flag: -y
+  aliases: [--yaml]
+- id: yaml-preserved
+  label: YAML preserved
+  flag: -Y
+  aliases: [--YAML]
+- id: json
+  label: JSON compact
+  flag: -j
+  aliases: [--json]
+- id: json-pretty
+  label: JSON pretty
+  flag: -J
+  aliases: [--JSON]
+- id: tokens
+  label: Tokens
+  flag: -t
+  aliases: [--token]
+- id: tokens-detailed
+  label: Tokens detailed
+  flag: -T
+  aliases: [--TOKEN]
+- id: events
+  label: Events
+  flag: -e
+  aliases: [--event]
+  args: [--event-summary]
+- id: events-detailed
+  label: Events detailed
+  flag: -E
+  aliases: [--EVENT]
+- id: nodes
+  label: Nodes
+  flag: -n
+  aliases: [--node]
+- id: nodes-detailed
+  label: Nodes detailed
+  flag: -N
+  aliases: [--NODE]
+
+# Expand each alternate CLI option name into one or more canonical names.
+option-aliases:
+  compact: [compact-seq-indent]
+  unique: [unique-keys]
+  single: [single-document]
+  all: [all-documents]
+  stream: [stream-nodes]
+  explicit: [explicit-start, explicit-end]
+
+# Argument templates for explicit boolean values. {name} is the option key.
+toggle-args:
+  # Arguments emitted for true.
+  on: [-o, '{name}']
+
+  # Arguments emitted for false.
+  off: [-o, 'no-{name}']
+
+# Per-output boolean options in panel order. Unset options use host defaults.
+options:
+- compact-seq-indent
+- unicode
+- unique-keys
+- canonical
+- explicit-start
+- explicit-end
+- flow-simple-coll
+- known-fields
+- single-document
+- all-documents
+- stream-nodes
+
+# Key combinations that CLImiT ignores.
+ignored-keys: [ctrl+b, ctrl+d, ctrl+f, ctrl+m, ctrl+w]
+
+# Map TUI action IDs to key combinations.
+shortcuts:
+  # Open workspace Options.
+  config: ctrl+o
+
+  # Open Help.
+  help: ctrl+h
+
+  # Edit the focused input or output pane.
+  paneedit: ctrl+v
+
+  # Run all visible outputs.
+  run: ctrl+r
+
+  # Show and copy the command for the active output.
+  command: ctrl+s
+
+  # Cycle through the configured layouts.
+  layout: ctrl+n
+
+  # Toggle the focused pane between maximized and normal size.
+  maximize: ctrl+x
+
+  # Clear the input and focus it.
+  clear: ctrl+l
+
+  # Replace the input with the focused output.
+  insert: ctrl+g
+
+  # Wait for a digit to focus a pane.
+  pane: ctrl+p
+
+  # Insert a literal tab in the input.
+  tab: ctrl+t
+
+  # Save the session and exit.
+  quit: ctrl+q
+
+  # Suspend the terminal TUI.
+  suspend: ctrl+z
+
+# Example text for the initial workspace input.
+input: |
+  # Welcome to the go-yaml CLI TUI!
+
+  name: go-yaml
+  description: >
+    Edit this input and compare independently configured outputs.
+    Use Options to choose how many output panes to show.
+
+  shortcuts:
+    help: Ctrl-H
+    layout: Ctrl-N
+    options: Ctrl-O
+    edit: Ctrl-V
+    command: Ctrl-S
+
+  features: [YAML, JSON, tokens, events, nodes]
+  enabled: true
+  empty:
+  quoted: "A quoted string"
+  literal: |
+    YAML preserves these lines.
+    Try different output formats.
+
+  defaults: &defaults
+    language: YAML
+    greeting: 'Hello, 世界'
+  reference: *defaults
+
+  # https://github.com/yaml/go-yaml-cli/blob/main/internal/tui/README.md
+
+# Text of the TUI Help pane. The profile replaces {last-pane-key} with the
+# highest output pane number selectable by a single digit.
+help: |-
+  Shortcut keys:
+    Ctrl-C — twice to quit
+    Ctrl-G — give focused output to input
+    Ctrl-H — help pane
+    Ctrl-L - focus input, press again before the notice fades to clear
+    Ctrl-N — next layout configuration
+    Ctrl-O — option settings pane
+    Ctrl-P + 0   — focus INPUT pane
+    Ctrl-P + 1…{last-pane-key} — focus OUTPUT-# pane
+    Ctrl-Q — save and quit
+    Ctrl-R — run all visible outputs
+    Ctrl-S — show CLI command for active output
+    Ctrl-T — insert a hard tab in input
+    Ctrl-V — open pane in editor (default vim)
+    Ctrl-X — toggle max view for current pane
+    Ctrl-Z — suspend (fg to resume)
+
+  Readline keys in INPUT:
+    Ctrl-A - move to start of line
+    Ctrl-E - move to end of line
+    Ctrl-K - delete to end of line
+    Ctrl-U - delete to start of line
+
+  Tab / Shift-Tab — next / previous control
+  Enter / Space — activate control
+  PgUp / PgDown — scroll current pane
+  Esc — close menu or pane
+
+  Each output has its own format and options.
+  Removed panes lose their settings.
+  Hold Shift to select text in most terminals.
+
+# How the application names and interprets its per-output settings section.
+settings:
+  # Name of the settings mapping in saved outputs and pane requests.
+  section: plugins
+
+  # Alternate name accepted when reading a session.
+  section-alias: plugin
+
+  # Key for settings-file imports inside the section.
+  import-key: import
+
+  # Key for marking an entry in the section as disabled.
+  disable-key: disable
+
+  # Suggested filename when exporting output settings.
+  file: go-yaml-settings.yaml
+
+  # Per-entry maps from a scalar shorthand to its full editable settings.
+  shorthands:
+    alias-data:
+      disable: {disable: true}
+    merge-key:
+      disable: {disable: true}
+    error-format:
+      v3: {v3: {}}
+      v4: {v4: {}}
+
+  # Entries that still expose their disable control while disabled.
+  edit-disabled: [alias-data]
+
+  # Ordered controls for each entry in the configured settings section.
+  # id is the stored setting key and default labels the inherited value.
+  # choices lists selectable values. Choosing default removes the override.
+  # With no choices, the control opens an editor. An omitted kind uses text.
+  controls:
+    # Tab indentation settings for reading and writing YAML.
+    tab-indent:
+    - id: mode
+      default: auto
+      choices: [default, auto, tabs]
+    - id: load
+      # Rules are checked in order before using default.
+      # field and equals test a sibling's explicit value, and value supplies
+      # the inherited result after a match.
+      default-when:
+      - {field: mode, equals: tabs, value: tabs}
+      default: auto
+      choices: [default, auto, spaces, tabs]
+    - id: dump
+      default: tabs
+      choices: [default, spaces, tabs]
+    - id: auto
+      # Show this control only when load is effectively auto.
+      when: {load: auto}
+      default: document
+      choices: [default, document, stream]
+
+    # Numeric parser limits. null-label is the text used for explicit YAML null.
+    loader-limits:
+    - {id: depth, kind: integer, null-label: unlimited}
+    - {id: alias, kind: integer, null-label: unlimited}
+
+    # Enable or disable alias data and select its sources.
+    # Boolean controls store true and false as YAML booleans.
+    alias-data:
+    - id: disable
+      kind: boolean
+      default: 'false'
+      choices: [default, 'true', 'false']
+    - id: stream
+      default: 'true'
+      default-when:
+      - {field: path, equals: 'true', value: 'true'}
+
+      # other-than matches if any explicit key falls outside this list.
+      - {other-than: [stream, disable, name, version], value: 'false'}
+      kind: boolean
+      choices: [default, 'true', 'false']
+    - id: path
+      kind: boolean
+      default: 'false'
+      choices: [default, 'true', 'false']
+    - id: env
+      kind: boolean
+      default: 'false'
+      choices: [default, 'true', 'false']
+    - id: file
+
+    # A document control edits structured YAML for this field.
+    - {id: data, kind: document}
+
+    # Policies for multiple YAML merge keys and conflicting entries.
+    merge-key:
+    - id: multiple
+      default: inherit loader
+      choices: [default, error, combine]
+    - id: conflicts
+      default: first
+      choices: [default, first, last, error]
+
+    # Error formatting and source position display.
+    error-format:
+    - id: formatter
+      # Store an explicit choice as a mapping key, such as v4: {}.
+      kind: mapping-choice
+      default: v4
+      choices: [default, v3, v4]
+    - id: position
+      # Read and write position under the v4 mapping.
+      parent: v4
+
+      # Hide this control when any listed key is present in the entry.
+      absent: [v3]
+      default: short
+      choices: [default, short, long, line]
+
+  # Starter text for editing the output's settings when it has no overrides.
+  template: |+
+    # Plugin configuration for this output.
+    # Uncomment examples to enable them. Comments alone mean no overrides.
+    # Import paths are relative to the session file (or the importing file).
+    # import: plugin-config-file.yaml
+    # Imports accept a plugin mapping or a CLI config with a plugins: section.
+    #
+    # Local entries override imported entries for the same plugin API.
+    #
+    # yaml-parser: go-yaml
+    #
+    # tab-indent:
+    #   mode: auto
+    #   load: auto
+    #   dump: tabs
+    #   auto: document
+    #
+    # loader-limits:
+    #   depth: 100
+    #   alias: 1000
+    # Use null for an unlimited limit; omit a setting for its default.
+    #
+    # alias-data:
+    #   disable: false
+    #   stream: false
+    #   path: true
+    #   env: true
+    #   data:
+    #     example: {name: value}
+    #   file: aliases.yaml
+    #
+    # merge-key:
+    #   multiple: combine
+    #   conflicts: first
+    #
+    # error-format:
+    #   v4:
+    #     position: long
+    #
+    # Set a plugin to false to disable it explicitly.
+    # Only implementations linked into this executable are available.
+
+# Persistence and layout of saved session files.
+session:
+  # Default terminal session file, relative to the working directory.
+  file: .go-yaml.yaml
+
+  # Home-relative template for explicit TUI startup without a local session.
+  template: .go-yaml/session.yaml
+
+  # Migration source when the current session file is missing.
+  # path is the old file or directory. settings and input are the filenames
+  # combined into one session when path is a directory.
+  legacy: {path: .go-yaml, settings: session.yaml, input: input.yaml}
+
+  # Patterns added to the repository's local Git exclude file for TUI state.
+  git-exclude: [.go-yaml.yaml, .go-yaml, .go-yaml.backup*]
+
+  # Extra fields printed in each saved output, including unset values.
+  # Their names are also recognized when importing legacy session options.
+  fields: [version-defaults, indent, line-width]
+
+  # Literal text prepended to each saved session document.
+  header: |+
+    ### go-yaml session configuration and state
+    #
+    # This file contains the complete configuration and cached state for a
+    # `go-yaml` CLI TUI session.
+    #
+    # You can build and run the go-yaml TUI with:
+    #
+    #   git clone https://github.com/yaml/go-yaml && \
+    #   cd go-yaml && make cli && ./go-yaml
+    #
+    # You can use this program to find, reproduce and analyze bugs and anomalies
+    # of the go-yaml library.
+    # You can share this state file with reported bugs and pull requests.
+    #
+    # Save a custom copy of this file as ~/.go-yaml/session.yaml for new session
+    # defaults when starting with explicit --tui (not with no arguments).
+    #
+    # Use `./go-yaml --session=my-session.yaml` to play a custom session.
+    #
+    # Full TUI guide:
+    # https://github.com/yaml/go-yaml-cli/blob/main/internal/tui/README.md
+    ####
+
+  # Comments inserted beside workspace settings and above the first output's
+  # named fields, boolean options, and settings section in saved session YAML.
+  descriptions:
+    layover-options: Display Help and Options over the workspace
+    live: Auto-update output panes for input and config changes
+    mouse: Enable mouse interaction; disable for terminal text selection
+    version-defaults: 'Version defaults: v2, v3, v4'
+    indent: 'Indent: blank for default, or 2-9 spaces'
+    line-width: 'Line width: blank for default, -1 for unlimited, or an integer'
+    booleans: 'For boolean values: blank = default, true = +, false = -'
+    plugins: >-
+      See:
+      https://github.com/yaml/go-yaml/blob/main/docs/plugin.md#yaml-configuration
+    compact-seq-indent: Count '- ' as sequence indentation
+    unicode: Allow unescaped Unicode characters
+    unique-keys: Detect duplicate mapping keys
+    canonical: Use canonical YAML output
+    explicit-start: Emit the document start marker (---)
+    explicit-end: Emit the document end marker (...)
+    flow-simple-coll: Use flow style for simple collections
+    known-fields: Require known struct fields when loading
+    single-document: Process only the first document
+    all-documents: Enable multi-document mode
+    stream-nodes: Include stream boundary nodes
+
+# Ordered buttons rendered by the browser toolbar.
+# label is the accessible name and tooltip. key is the Ctrl-key letter sent
+# to the TUI. icon selects a browser icon. input-only limits visibility to
+# the input pane's editing context.
+toolbar:
+- label: Option settings
+  key: o
+  icon: options
+- label: Next layout
+  key: n
+  icon: layout
+- label: Open pane in editor
+  key: v
+  icon: edit
+- label: Maximize pane
+  key: x
+  icon: maximize
+- label: Show CLI command
+  key: s
+  icon: command

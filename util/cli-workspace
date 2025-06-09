@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root=$(pwd -P)
+cache=$root/.cache/cli-work
+mkdir -p "$cache"
+library=${CLI_LIBRARY_DIR:-}
+if [[ -z $library ]]; then
+    library=$(git rev-parse --show-superproject-working-tree)
+fi
+if [[ -z $library ]]; then
+    revision=108fef0a00d50e246a4d46980a9275976f534abb
+    library=$root/.cache/library/$revision
+    if [[ ! -d $library/.git ]]; then
+        mkdir -p "$(dirname "$library")"
+        scratch=$(mktemp -d "${library}.XXXXXX")
+        if ! mkdir "$library.lock"; then
+            rmdir "$scratch"
+            echo "Another build is preparing $library" >&2
+            exit 1
+        fi
+        trap 'rm -rf -- "$scratch"; rmdir "$library.lock"' EXIT
+        if [[ -e $library ]]; then
+            echo "Expected an empty cache path: $library" >&2
+            exit 1
+        fi
+        git -C "$scratch" init -q
+        git -C "$scratch" fetch -q --depth=1 https://github.com/yaml/go-yaml.git "$revision"
+        git -C "$scratch" checkout -q --detach "$revision"
+        mv "$scratch" "$library"
+        rmdir "$library.lock"
+        trap - EXIT
+    fi
+    if [[ $(git -C "$library" rev-parse HEAD) != "$revision" ||
+          -n $(git -C "$library" status --porcelain) ]]; then
+        echo "Cached library checkout was modified: $library" >&2
+        exit 1
+    fi
+fi
+
+if [[ ! -f $library/go.mod || $(cd "$library" && GOWORK=off go list -m -f '{{.Path}}') != go.yaml.in/yaml/v4 ]]; then
+    echo "Expected a go-yaml library checkout at $library" >&2
+    exit 1
+fi
+library=$(cd "$library" && pwd -P)
+scratch=$(mktemp -d "$cache/work.XXXXXX")
+trap 'rm -rf -- "$scratch"' EXIT
+(cd "$scratch" && GOWORK=off go work init "$root" "$library")
+mv "$scratch/go.work" "$cache/go.work"
