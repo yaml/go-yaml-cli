@@ -17,6 +17,8 @@
 - Token: SCALAR
   Value: age
 - Token: VALUE
+- Token: TAG
+  Value: '!!int'
 - Token: SCALAR
   Value: "30"
 - Token: KEY
@@ -49,6 +51,8 @@
 - Token: SCALAR
   Value: debug
 - Token: VALUE
+- Token: TAG
+  Value: '!!bool'
 - Token: SCALAR
   Value: "true"
 - Token: KEY
@@ -92,18 +96,28 @@
 - Token: VALUE
 - Token: BLOCK-SEQUENCE-START
 - Token: BLOCK-ENTRY
+- Token: TAG
+  Value: '!!int'
 - Token: SCALAR
   Value: "1"
 - Token: BLOCK-ENTRY
+- Token: TAG
+  Value: '!!int'
 - Token: SCALAR
   Value: "2"
 - Token: BLOCK-ENTRY
+- Token: TAG
+  Value: '!!int'
 - Token: SCALAR
   Value: "3"
 - Token: BLOCK-ENTRY
+- Token: TAG
+  Value: '!!int'
 - Token: SCALAR
   Value: "4"
 - Token: BLOCK-ENTRY
+- Token: TAG
+  Value: '!!int'
 - Token: SCALAR
   Value: "5"
 - Token: BLOCK-END
@@ -118,6 +132,8 @@
 - Token: SCALAR
   Value: flag
 - Token: VALUE
+- Token: TAG
+  Value: '!!bool'
 - Token: SCALAR
   Value: "false"
 - Token: BLOCK-END

@@ -105,18 +105,23 @@
   Pos: 19;18
 - Event: SCALAR
   Value: "1"
+  Tag: '!!int'
   Pos: 19;19-19;20
 - Event: SCALAR
   Value: "2"
+  Tag: '!!int'
   Pos: 19;22-19;23
 - Event: SCALAR
   Value: "3"
+  Tag: '!!int'
   Pos: 19;25-19;26
 - Event: SCALAR
   Value: "4"
+  Tag: '!!int'
   Pos: 19;28-19;29
 - Event: SCALAR
   Value: "5"
+  Tag: '!!int'
   Pos: 19;31-19;32
 - Event: SEQUENCE-END
   Pos: 19;18
@@ -132,6 +137,7 @@
   Pos: 21;3-21;7
 - Event: SCALAR
   Value: "false"
+  Tag: '!!bool'
   Pos: 21;9-21;14
 - Event: SCALAR
   Value: reference

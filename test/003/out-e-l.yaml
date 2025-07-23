@@ -68,14 +68,19 @@
   Style: Flow
 - Event: SCALAR
   Value: "1"
+  Tag: '!!int'
 - Event: SCALAR
   Value: "2"
+  Tag: '!!int'
 - Event: SCALAR
   Value: "3"
+  Tag: '!!int'
 - Event: SCALAR
   Value: "4"
+  Tag: '!!int'
 - Event: SCALAR
   Value: "5"
+  Tag: '!!int'
 - Event: SEQUENCE-END
 - Event: SCALAR
   Value: text
@@ -86,6 +91,7 @@
   Value: flag
 - Event: SCALAR
   Value: "false"
+  Tag: '!!bool'
 - Event: SCALAR
   Value: reference
 - Event: ALIAS

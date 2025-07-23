@@ -12,6 +12,7 @@
   Value: age
 - Event: SCALAR
   Value: "30"
+  Tag: '!!int'
 - Event: SCALAR
   Value: hobbies
 - Event: SEQUENCE-START
@@ -34,6 +35,7 @@
   Value: debug
 - Event: SCALAR
   Value: "true"
+  Tag: '!!bool'
 - Event: SCALAR
   Value: log_level
 - Event: SCALAR
@@ -65,14 +67,19 @@
   Style: Flow
 - Event: SCALAR
   Value: "1"
+  Tag: '!!int'
 - Event: SCALAR
   Value: "2"
+  Tag: '!!int'
 - Event: SCALAR
   Value: "3"
+  Tag: '!!int'
 - Event: SCALAR
   Value: "4"
+  Tag: '!!int'
 - Event: SCALAR
   Value: "5"
+  Tag: '!!int'
 - Event: SEQUENCE-END
 - Event: SCALAR
   Value: text
@@ -83,6 +90,7 @@
   Value: flag
 - Event: SCALAR
   Value: "false"
+  Tag: '!!bool'
 - Event: MAPPING-END
 - Event: MAPPING-END
 - Event: DOCUMENT-END

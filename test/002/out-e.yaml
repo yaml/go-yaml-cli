@@ -5,7 +5,7 @@
 - {Event: SCALAR, Value: name}
 - {Event: SCALAR, Value: John Doe}
 - {Event: SCALAR, Value: age}
-- {Event: SCALAR, Value: 30}
+- {Event: SCALAR, Value: 30, Tag: '!!int'}
 - {Event: SCALAR, Value: hobbies}
 - {Event: SEQUENCE-START}
 - {Event: SCALAR, Value: reading}
@@ -20,7 +20,7 @@
 - {Event: SCALAR, Value: settings, Head: '# Second document'}
 - {Event: MAPPING-START}
 - {Event: SCALAR, Value: debug}
-- {Event: SCALAR, Value: true}
+- {Event: SCALAR, Value: true, Tag: '!!bool'}
 - {Event: SCALAR, Value: log_level}
 - {Event: SCALAR, Value: INFO}
 - {Event: SCALAR, Value: features}
@@ -39,16 +39,16 @@
 - {Event: MAPPING-START}
 - {Event: SCALAR, Value: numbers}
 - {Event: SEQUENCE-START, Style: Flow}
-- {Event: SCALAR, Value: 1}
-- {Event: SCALAR, Value: 2}
-- {Event: SCALAR, Value: 3}
-- {Event: SCALAR, Value: 4}
-- {Event: SCALAR, Value: 5}
+- {Event: SCALAR, Value: 1, Tag: '!!int'}
+- {Event: SCALAR, Value: 2, Tag: '!!int'}
+- {Event: SCALAR, Value: 3, Tag: '!!int'}
+- {Event: SCALAR, Value: 4, Tag: '!!int'}
+- {Event: SCALAR, Value: 5, Tag: '!!int'}
 - {Event: SEQUENCE-END}
 - {Event: SCALAR, Value: text}
 - {Event: SCALAR, Value: 'Hello, World!', Style: Double}
 - {Event: SCALAR, Value: flag}
-- {Event: SCALAR, Value: false}
+- {Event: SCALAR, Value: false, Tag: '!!bool'}
 - {Event: MAPPING-END}
 - {Event: MAPPING-END}
 - {Event: DOCUMENT-END}

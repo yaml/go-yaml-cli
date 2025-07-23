@@ -272,9 +272,16 @@ func processNodeToEventsRecursive(node *yaml.Node, profuse bool) []*Event {
 
 		// Filter out default YAML tags
 		tag := node.Tag
-		if tag == "!!str" || tag == "!!int" || tag == "!!float" || tag == "!!bool" {
-			tag = ""
+		// Check if the tag was explicit in the input
+		tagWasExplicit := node.Style&yaml.TaggedStyle != 0
+
+		// Show !!str only if it was explicit in the input
+		if tag == "!!str" {
+			if !tagWasExplicit {
+				tag = ""
+			}
 		}
+		// Show all other tags (no filtering)
 
 		events = append(events, &Event{
 			Type:        "SCALAR",

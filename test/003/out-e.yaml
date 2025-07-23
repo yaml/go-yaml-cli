@@ -36,16 +36,16 @@
 - {Event: MAPPING-START}
 - {Event: SCALAR, Value: numbers, Anchor: root}
 - {Event: SEQUENCE-START, Style: Flow}
-- {Event: SCALAR, Value: 1}
-- {Event: SCALAR, Value: 2}
-- {Event: SCALAR, Value: 3}
-- {Event: SCALAR, Value: 4}
-- {Event: SCALAR, Value: 5}
+- {Event: SCALAR, Value: 1, Tag: '!!int'}
+- {Event: SCALAR, Value: 2, Tag: '!!int'}
+- {Event: SCALAR, Value: 3, Tag: '!!int'}
+- {Event: SCALAR, Value: 4, Tag: '!!int'}
+- {Event: SCALAR, Value: 5, Tag: '!!int'}
 - {Event: SEQUENCE-END}
 - {Event: SCALAR, Value: text}
 - {Event: SCALAR, Value: 'Hello, World!', Style: Double}
 - {Event: SCALAR, Value: flag}
-- {Event: SCALAR, Value: false}
+- {Event: SCALAR, Value: false, Tag: '!!bool'}
 - {Event: SCALAR, Value: reference}
 - {Event: ALIAS, Value: root}
 - {Event: MAPPING-END}

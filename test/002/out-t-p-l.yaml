@@ -31,6 +31,9 @@
   Pos: 4;3-4;6
 - Token: VALUE
   Pos: 4;8
+- Token: TAG
+  Value: '!!int'
+  Pos: 4;8
 - Token: SCALAR
   Value: "30"
   Pos: 4;8-4;10
@@ -86,6 +89,9 @@
   Value: debug
   Pos: 11;3-11;8
 - Token: VALUE
+  Pos: 11;10
+- Token: TAG
+  Value: '!!bool'
   Pos: 11;10
 - Token: SCALAR
   Value: "true"
@@ -162,25 +168,40 @@
   Pos: 17;12
 - Token: BLOCK-ENTRY
   Pos: 17;13
+- Token: TAG
+  Value: '!!int'
+  Pos: 17;13
 - Token: SCALAR
   Value: "1"
   Pos: 17;13-17;14
 - Token: BLOCK-ENTRY
+  Pos: 17;16
+- Token: TAG
+  Value: '!!int'
   Pos: 17;16
 - Token: SCALAR
   Value: "2"
   Pos: 17;16-17;17
 - Token: BLOCK-ENTRY
   Pos: 17;19
+- Token: TAG
+  Value: '!!int'
+  Pos: 17;19
 - Token: SCALAR
   Value: "3"
   Pos: 17;19-17;20
 - Token: BLOCK-ENTRY
   Pos: 17;22
+- Token: TAG
+  Value: '!!int'
+  Pos: 17;22
 - Token: SCALAR
   Value: "4"
   Pos: 17;22-17;23
 - Token: BLOCK-ENTRY
+  Pos: 17;25
+- Token: TAG
+  Value: '!!int'
   Pos: 17;25
 - Token: SCALAR
   Value: "5"
@@ -204,6 +225,9 @@
   Value: flag
   Pos: 19;3-19;7
 - Token: VALUE
+  Pos: 19;9
+- Token: TAG
+  Value: '!!bool'
   Pos: 19;9
 - Token: SCALAR
   Value: "false"

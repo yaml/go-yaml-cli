@@ -19,6 +19,7 @@
   Pos: 4;3-4;6
 - Event: SCALAR
   Value: "30"
+  Tag: '!!int'
   Pos: 4;8-4;10
 - Event: SCALAR
   Value: hobbies
@@ -55,6 +56,7 @@
   Pos: 11;3-11;8
 - Event: SCALAR
   Value: "true"
+  Tag: '!!bool'
   Pos: 11;10-11;14
 - Event: SCALAR
   Value: log_level
@@ -104,18 +106,23 @@
   Pos: 17;12
 - Event: SCALAR
   Value: "1"
+  Tag: '!!int'
   Pos: 17;13-17;14
 - Event: SCALAR
   Value: "2"
+  Tag: '!!int'
   Pos: 17;16-17;17
 - Event: SCALAR
   Value: "3"
+  Tag: '!!int'
   Pos: 17;19-17;20
 - Event: SCALAR
   Value: "4"
+  Tag: '!!int'
   Pos: 17;22-17;23
 - Event: SCALAR
   Value: "5"
+  Tag: '!!int'
   Pos: 17;25-17;26
 - Event: SEQUENCE-END
   Pos: 17;12
@@ -131,6 +138,7 @@
   Pos: 19;3-19;7
 - Event: SCALAR
   Value: "false"
+  Tag: '!!bool'
   Pos: 19;9-19;14
 - Event: MAPPING-END
   Pos: 17;3

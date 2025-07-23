@@ -183,7 +183,7 @@ Usage:
 
 Options:
   -y, --yaml       YAML encoding output
-  -Y, --YAML       YAML style and comments preserved
+  -Y, --YAML       YAML w/ style and comments preserved
 
   -j, --json       JSON compact output
   -J, --JSON       JSON pretty output

@@ -30,7 +30,7 @@ func FormatNode(n yaml.Node) *NodeInfo {
 	if n.Anchor != "" {
 		info.Anchor = n.Anchor
 	}
-	if tag := formatTag(n.Tag); tag != "" {
+	if tag := formatTag(n.Tag, n.Style); tag != "" {
 		info.Tag = tag
 	}
 	if n.HeadComment != "" {
@@ -91,9 +91,18 @@ func formatStyle(s yaml.Style) string {
 }
 
 // formatTag converts a YAML tag string to its string representation.
-func formatTag(tag string) string {
+func formatTag(tag string, style yaml.Style) string {
+	// Check if the tag was explicit in the input
+	tagWasExplicit := style&yaml.TaggedStyle != 0
+
+	// Show !!str only if it was explicit in the input
 	if tag == "!!str" || tag == "!!map" || tag == "!!seq" {
+		if tagWasExplicit {
+			return tag
+		}
 		return ""
 	}
+
+	// Show all other tags
 	return tag
 }

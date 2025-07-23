@@ -36,16 +36,16 @@
 - {Event: MAPPING-START, Pos: 19;3}
 - {Event: SCALAR, Value: numbers, Anchor: root, Pos: 19;3-19;10}
 - {Event: SEQUENCE-START, Style: Flow, Pos: 19;18}
-- {Event: SCALAR, Value: 1, Pos: 19;19-19;20}
-- {Event: SCALAR, Value: 2, Pos: 19;22-19;23}
-- {Event: SCALAR, Value: 3, Pos: 19;25-19;26}
-- {Event: SCALAR, Value: 4, Pos: 19;28-19;29}
-- {Event: SCALAR, Value: 5, Pos: 19;31-19;32}
+- {Event: SCALAR, Value: 1, Tag: '!!int', Pos: 19;19-19;20}
+- {Event: SCALAR, Value: 2, Tag: '!!int', Pos: 19;22-19;23}
+- {Event: SCALAR, Value: 3, Tag: '!!int', Pos: 19;25-19;26}
+- {Event: SCALAR, Value: 4, Tag: '!!int', Pos: 19;28-19;29}
+- {Event: SCALAR, Value: 5, Tag: '!!int', Pos: 19;31-19;32}
 - {Event: SEQUENCE-END, Pos: 19;18}
 - {Event: SCALAR, Value: text, Pos: 20;3-20;7}
 - {Event: SCALAR, Value: 'Hello, World!', Style: Double, Pos: 20;9-20;22}
 - {Event: SCALAR, Value: flag, Pos: 21;3-21;7}
-- {Event: SCALAR, Value: false, Pos: 21;9-21;14}
+- {Event: SCALAR, Value: false, Tag: '!!bool', Pos: 21;9-21;14}
 - {Event: SCALAR, Value: reference, Pos: 22;3-22;12}
 - {Event: ALIAS, Value: root, Pos: 22;14}
 - {Event: MAPPING-END, Pos: 19;3}

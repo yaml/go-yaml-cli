@@ -72,14 +72,19 @@
 - {Token: VALUE, Pos: 19;18}
 - {Token: BLOCK-SEQUENCE-START, Pos: 19;18}
 - {Token: BLOCK-ENTRY, Pos: 19;19}
+- {Token: TAG, Value: '!!int', Pos: 19;19}
 - {Token: SCALAR, Value: 1, Pos: 19;19-19;20}
 - {Token: BLOCK-ENTRY, Pos: 19;22}
+- {Token: TAG, Value: '!!int', Pos: 19;22}
 - {Token: SCALAR, Value: 2, Pos: 19;22-19;23}
 - {Token: BLOCK-ENTRY, Pos: 19;25}
+- {Token: TAG, Value: '!!int', Pos: 19;25}
 - {Token: SCALAR, Value: 3, Pos: 19;25-19;26}
 - {Token: BLOCK-ENTRY, Pos: 19;28}
+- {Token: TAG, Value: '!!int', Pos: 19;28}
 - {Token: SCALAR, Value: 4, Pos: 19;28-19;29}
 - {Token: BLOCK-ENTRY, Pos: 19;31}
+- {Token: TAG, Value: '!!int', Pos: 19;31}
 - {Token: SCALAR, Value: 5, Pos: 19;31-19;32}
 - {Token: BLOCK-END, Pos: 19;18}
 - {Token: KEY, Pos: 20;3}
@@ -89,6 +94,7 @@
 - {Token: KEY, Pos: 21;3}
 - {Token: SCALAR, Value: flag, Pos: 21;3-21;7}
 - {Token: VALUE, Pos: 21;9}
+- {Token: TAG, Value: '!!bool', Pos: 21;9}
 - {Token: SCALAR, Value: false, Pos: 21;9-21;14}
 - {Token: KEY, Pos: 22;3}
 - {Token: SCALAR, Value: reference, Pos: 22;3-22;12}

@@ -12,6 +12,7 @@
 - {Token: KEY, Pos: 4;3}
 - {Token: SCALAR, Value: age, Pos: 4;3-4;6}
 - {Token: VALUE, Pos: 4;8}
+- {Token: TAG, Value: '!!int', Pos: 4;8}
 - {Token: SCALAR, Value: 30, Pos: 4;8-4;10}
 - {Token: KEY, Pos: 5;3}
 - {Token: SCALAR, Value: hobbies, Pos: 5;3-5;10}
@@ -37,6 +38,7 @@
 - {Token: KEY, Pos: 11;3}
 - {Token: SCALAR, Value: debug, Pos: 11;3-11;8}
 - {Token: VALUE, Pos: 11;10}
+- {Token: TAG, Value: '!!bool', Pos: 11;10}
 - {Token: SCALAR, Value: true, Pos: 11;10-11;14}
 - {Token: KEY, Pos: 12;3}
 - {Token: SCALAR, Value: log_level, Pos: 12;3-12;12}
@@ -70,14 +72,19 @@
 - {Token: VALUE, Pos: 17;12}
 - {Token: BLOCK-SEQUENCE-START, Pos: 17;12}
 - {Token: BLOCK-ENTRY, Pos: 17;13}
+- {Token: TAG, Value: '!!int', Pos: 17;13}
 - {Token: SCALAR, Value: 1, Pos: 17;13-17;14}
 - {Token: BLOCK-ENTRY, Pos: 17;16}
+- {Token: TAG, Value: '!!int', Pos: 17;16}
 - {Token: SCALAR, Value: 2, Pos: 17;16-17;17}
 - {Token: BLOCK-ENTRY, Pos: 17;19}
+- {Token: TAG, Value: '!!int', Pos: 17;19}
 - {Token: SCALAR, Value: 3, Pos: 17;19-17;20}
 - {Token: BLOCK-ENTRY, Pos: 17;22}
+- {Token: TAG, Value: '!!int', Pos: 17;22}
 - {Token: SCALAR, Value: 4, Pos: 17;22-17;23}
 - {Token: BLOCK-ENTRY, Pos: 17;25}
+- {Token: TAG, Value: '!!int', Pos: 17;25}
 - {Token: SCALAR, Value: 5, Pos: 17;25-17;26}
 - {Token: BLOCK-END, Pos: 17;12}
 - {Token: KEY, Pos: 18;3}
@@ -87,6 +94,7 @@
 - {Token: KEY, Pos: 19;3}
 - {Token: SCALAR, Value: flag, Pos: 19;3-19;7}
 - {Token: VALUE, Pos: 19;9}
+- {Token: TAG, Value: '!!bool', Pos: 19;9}
 - {Token: SCALAR, Value: false, Pos: 19;9-19;14}
 - {Token: BLOCK-END, Pos: 17;3}
 - {Token: BLOCK-END, Pos: 16;1}

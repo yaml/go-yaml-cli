@@ -49,12 +49,15 @@ Example commands:
 ```
 $ go-yaml --help
 
-$ <file.yaml go-yaml -y
-$ <file.yaml go-yaml -Y
-$ <file.yaml go-yaml -J
-$ <file.yaml go-yaml -t -c
-$ <file.yaml go-yaml -e -p -c
-$ <file.yaml go-yaml -n
+$ <file.yaml go-yaml -y      # YAML encoding output
+$ <file.yaml go-yaml -Y      # YAML w/ style and comments preserved
+$ <file.yaml go-yaml -j      # JSON compact output
+$ <file.yaml go-yaml -J      # JSON pretty output
+$ <file.yaml go-yaml -t      # Token output
+$ <file.yaml go-yaml -T      # Token with line info
+$ <file.yaml go-yaml -e      # Event output
+$ <file.yaml go-yaml -E      # Event with line info
+$ <file.yaml go-yaml -n      # Node representation output
 ```
 
 

@@ -294,7 +294,13 @@ func processNodeToTokensRecursive(node *yaml.Node, profuse bool) []*Token {
 		}
 
 		// Check for tag before the scalar
-		if node.Tag != "" && node.Tag != "!!str" && node.Tag != "!!int" && node.Tag != "!!float" && node.Tag != "!!bool" {
+		// Check if the tag was explicit in the input
+		tagWasExplicit := node.Style&yaml.TaggedStyle != 0
+
+		// Show tag if it exists and either:
+		// - it's not !!str, or
+		// - it's !!str and was explicit in the input
+		if node.Tag != "" && (node.Tag != "!!str" || tagWasExplicit) {
 			tokens = append(tokens, &Token{
 				Type:        "TAG",
 				Value:       node.Tag,
