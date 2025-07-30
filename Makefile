@@ -64,5 +64,5 @@ $(PROGRAM): $(DEPS)
 	go build
 
 $(GO-YAML-REPO-DIR):
-	git clone -q --depth 1 $(GO-YAML-REPO-URL) $@
+	git clone -q --depth=1 --branch=v3 $(GO-YAML-REPO-URL) $@
 	(cd $@ && patch -p1 < ../$(GO-YAML-PATCH))
