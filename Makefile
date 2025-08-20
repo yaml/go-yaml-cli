@@ -18,6 +18,7 @@ ifneq (,$(file))
 TEST-FILES := $(file)
 endif
 
+GO-YAML-COMMIT ?= main
 GO-YAML-PATCH := go-yaml-patch
 GO-YAML-REPO-URL := https://github.com/yaml/go-yaml
 GO-YAML-REPO-DIR := .go-yaml
@@ -64,5 +65,6 @@ $(PROGRAM): $(DEPS)
 	go build
 
 $(GO-YAML-REPO-DIR):
-	git clone -q --depth=1 --branch=v3 $(GO-YAML-REPO-URL) $@
+	git clone -q $(GO-YAML-REPO-URL) $@
+	git -C $@ reset --hard $(GO-YAML-COMMIT)
 	(cd $@ && patch -p1 < ../$(GO-YAML-PATCH))

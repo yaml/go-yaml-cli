@@ -8,7 +8,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"go.yaml.in/yaml/v3"
+	"go.yaml.in/yaml/v4"
 	"io"
 	"log"
 	"os"
@@ -175,7 +175,7 @@ func main() {
 func printHelp() {
 	fmt.Printf(`go-yaml version %s
 
-A tool to show how go.yaml.in/yaml/v3 handles YAML both internally and
+A tool to show how go.yaml.in/yaml/v4 handles YAML both internally and
 externally.
 
 Usage:

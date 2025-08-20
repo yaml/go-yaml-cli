@@ -6,7 +6,7 @@ import (
 	"io"
 	"os"
 
-	"go.yaml.in/yaml/v3"
+	"go.yaml.in/yaml/v4"
 )
 
 // ProcessYAML reads YAML from stdin and outputs formatted YAML
