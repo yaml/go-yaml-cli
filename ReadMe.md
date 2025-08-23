@@ -36,40 +36,72 @@ $ make install PREFIX="$GOROOT"
 ```
 
 > Note: `go install github.com/yaml/go-yaml-cli@latest` doesn't work for
-> this repo.
+> this repo yet.
 
 
-## Usage
+## CLI Usage
 
 This program reads YAML from stdin and prints output according to the options
 you give it (to stdout).
 
-Example commands:
+`go-yaml --help` describes the usage well:
 
 ```
 $ go-yaml --help
+go-yaml version 4.0.0.1
 
-$ <file.yaml go-yaml -y      # YAML encoding output
-$ <file.yaml go-yaml -Y      # YAML w/ style and comments preserved
-$ <file.yaml go-yaml -j      # JSON compact output
-$ <file.yaml go-yaml -J      # JSON pretty output
-$ <file.yaml go-yaml -t      # Token output
-$ <file.yaml go-yaml -T      # Token with line info
-$ <file.yaml go-yaml -e      # Event output
-$ <file.yaml go-yaml -E      # Event with line info
-$ <file.yaml go-yaml -n      # Node representation output
+The 'go-yaml' tool shows how the go.yaml.in/yaml/v4 library handles YAML both
+internally and externally. It is a tool for testing and debugging the library.
+
+It reads YAML input text from stdin and writes results to stdout.
+
+The go-yaml API has two different pairs of functions for reading and writing
+YAML: Decode/Encode and Unmarshal/Marshal.
+
+Decode and Encode are used by default. Use -u and -m for Unmarshal and Marshal.
+
+
+Usage:
+  go-yaml [options]
+
+Options:
+  -y, --yaml       YAML encoding output
+  -Y, --YAML       YAML w/ style and comments preserved
+
+  -j, --json       JSON compact output
+  -J, --JSON       JSON pretty output
+
+  -t, --token      Token output
+  -T, --TOKEN      Token with line info
+
+  -e, --event      Event output
+  -E, --EVENT      Event with line info
+
+  -n, --node       Node representation output
+
+  -l, --long       Long (block) formatted output
+
+  -u, --unmarshal  Use Unmarshal instead of Decode for YAML input
+  -m, --marshal    Use Marshal instead of Encode for YAML output
+
+  -h, --help       Show this help information
+  --version        Show version information
 ```
 
 
-## Testing
+## Makefile Usage
 
 ```
-make test
+$ make build
+$ make test
+$ make install PREFIX=<prefix>
+$ make clean
+$ make distclean
 ```
 
-No dependencies required.
-On first run, this will install all dependencies including a local installation
-of Go.
+Using the Makefile requires no prerequisites.
+On first run, this will install all dependencies locally in this directory
+including a local installation of Go.
 
 
 ## License
