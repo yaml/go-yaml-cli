@@ -48,8 +48,8 @@ func TestHelpFlag(t *testing.T) {
 		flags    []string
 		expected string
 	}{
-		{"-h flag", []string{"-h"}, "go-yaml version 3.0.3.1"},
-		{"--help flag", []string{"--help"}, "go-yaml version 3.0.3.1"},
+		{"-h flag", []string{"-h"}, "go-yaml version 4.0.0.1"},
+		{"--help flag", []string{"--help"}, "go-yaml version 4.0.0.1"},
 	}
 
 	for _, tt := range tests {
@@ -74,7 +74,7 @@ func TestVersionFlag(t *testing.T) {
 	if err != nil {
 		t.Errorf("Expected no error, got %v", err)
 	}
-	if !strings.Contains(stdout, "3.0.3.1") {
+	if !strings.Contains(stdout, "4.0.0.1") {
 		t.Errorf("Expected output to contain version, got %q", stdout)
 	}
 	if stderr != "" {
@@ -88,7 +88,7 @@ func TestNoInputShowsHelp(t *testing.T) {
 	if err != nil {
 		t.Errorf("Expected no error, got %v", err)
 	}
-	if !strings.Contains(stdout, "go-yaml version 3.0.3.1") {
+	if !strings.Contains(stdout, "go-yaml version 4.0.0.1") {
 		t.Errorf("Expected help output, got %q", stdout)
 	}
 	if stderr != "" {
@@ -148,5 +148,67 @@ func TestInvalidYAML(t *testing.T) {
 	// We expect this to fail due to invalid YAML
 	if err == nil {
 		t.Errorf("Expected error for invalid YAML, got none")
+	}
+}
+
+// TestUnmarshalFlag tests the unmarshal flag functionality
+func TestUnmarshalFlag(t *testing.T) {
+	tests := []struct {
+		name     string
+		input    string
+		flags    []string
+		expected string
+	}{
+		{"unmarshal with node mode", "key: value", []string{"-n", "-u"}, "kind: Document"},
+		{"unmarshal with json mode", "key: value", []string{"-j", "-u"}, `"key":"value"`},
+		{"unmarshal with yaml mode", "key: value", []string{"-y", "-u"}, "key: value"},
+		{"unmarshal with event mode", "key: value", []string{"-e", "-u"}, "Event: DOCUMENT-START"},
+		{"unmarshal with token mode", "key: value", []string{"-t", "-u"}, "Token: STREAM-START"},
+		{"unmarshal with long flag", "key: value", []string{"-n", "--unmarshal"}, "kind: Document"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stdout, stderr, err := runCommand(tt.input, tt.flags...)
+			if err != nil {
+				t.Errorf("Expected no error, got %v", err)
+			}
+			if stderr != "" {
+				t.Errorf("Expected no stderr, got %q", stderr)
+			}
+			if !strings.Contains(stdout, tt.expected) {
+				t.Errorf("Expected output to contain %q, got %q", tt.expected, stdout)
+			}
+		})
+	}
+}
+
+// TestInvalidFlagCombinations tests that invalid flag combinations are rejected
+func TestInvalidFlagCombinations(t *testing.T) {
+	tests := []struct {
+		name        string
+		flags       []string
+		expectedErr string
+	}{
+		{"marshal with json mode", []string{"-j", "-m"}, "-m/--marshal flag only makes sense with YAML output modes"},
+		{"marshal with event mode", []string{"-e", "-m"}, "-m/--marshal flag only makes sense with YAML output modes"},
+		{"marshal with token mode", []string{"-t", "-m"}, "-m/--marshal flag only makes sense with YAML output modes"},
+		{"marshal with node mode", []string{"-n", "-m"}, "-m/--marshal flag only makes sense with YAML output modes"},
+		{"unmarshal with preserve mode", []string{"-Y", "-u"}, "-u/--unmarshal flag doesn't make sense with preserving mode"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stdout, stderr, err := runCommand("key: value", tt.flags...)
+			if err == nil {
+				t.Errorf("Expected error for invalid flag combination, got none")
+			}
+			if !strings.Contains(stderr, tt.expectedErr) {
+				t.Errorf("Expected error message to contain %q, got %q", tt.expectedErr, stderr)
+			}
+			if stdout != "" {
+				t.Errorf("Expected no stdout, got %q", stdout)
+			}
+		})
 	}
 }

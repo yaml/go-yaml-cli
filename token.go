@@ -37,7 +37,15 @@ type TokenInfo struct {
 }
 
 // ProcessTokens reads YAML from stdin and outputs token information using the internal scanner
-func ProcessTokens(profuse, compact bool) error {
+func ProcessTokens(profuse, compact, unmarshal bool) error {
+	if unmarshal {
+		return processTokensUnmarshal(profuse, compact)
+	}
+	return processTokensDecode(profuse, compact)
+}
+
+// processTokensDecode uses Decoder.Decode for YAML processing
+func processTokensDecode(profuse, compact bool) error {
 	decoder := yaml.NewDecoder(os.Stdin)
 	firstDoc := true
 
@@ -56,6 +64,123 @@ func ProcessTokens(profuse, compact bool) error {
 			fmt.Println("---")
 		}
 		firstDoc = false
+
+		tokens := processNodeToTokens(&node, profuse)
+
+		if compact {
+			// For compact mode, output each token as a flow style mapping in a sequence
+			for _, token := range tokens {
+				info := formatTokenInfo(token, profuse)
+
+				// Create a YAML node with flow style for the mapping
+				compactNode := &yaml.Node{
+					Kind:  yaml.MappingNode,
+					Style: yaml.FlowStyle,
+				}
+
+				// Add the Token field
+				compactNode.Content = append(compactNode.Content,
+					&yaml.Node{Kind: yaml.ScalarNode, Value: "Token"},
+					&yaml.Node{Kind: yaml.ScalarNode, Value: info.Token})
+
+				// Add other fields if they exist
+				if info.Value != "" {
+					compactNode.Content = append(compactNode.Content,
+						&yaml.Node{Kind: yaml.ScalarNode, Value: "Value"},
+						&yaml.Node{Kind: yaml.ScalarNode, Value: info.Value})
+				}
+				if info.Style != "" {
+					compactNode.Content = append(compactNode.Content,
+						&yaml.Node{Kind: yaml.ScalarNode, Value: "Style"},
+						&yaml.Node{Kind: yaml.ScalarNode, Value: info.Style})
+				}
+				if info.Head != "" {
+					compactNode.Content = append(compactNode.Content,
+						&yaml.Node{Kind: yaml.ScalarNode, Value: "Head"},
+						&yaml.Node{Kind: yaml.ScalarNode, Value: info.Head})
+				}
+				if info.Line != "" {
+					compactNode.Content = append(compactNode.Content,
+						&yaml.Node{Kind: yaml.ScalarNode, Value: "Line"},
+						&yaml.Node{Kind: yaml.ScalarNode, Value: info.Line})
+				}
+				if info.Foot != "" {
+					compactNode.Content = append(compactNode.Content,
+						&yaml.Node{Kind: yaml.ScalarNode, Value: "Foot"},
+						&yaml.Node{Kind: yaml.ScalarNode, Value: info.Foot})
+				}
+				if info.Pos != "" {
+					compactNode.Content = append(compactNode.Content,
+						&yaml.Node{Kind: yaml.ScalarNode, Value: "Pos"},
+						&yaml.Node{Kind: yaml.ScalarNode, Value: info.Pos})
+				}
+
+				var buf bytes.Buffer
+				enc := yaml.NewEncoder(&buf)
+				enc.SetIndent(2)
+				if err := enc.Encode([]*yaml.Node{compactNode}); err != nil {
+					enc.Close()
+					return fmt.Errorf("failed to marshal compact token info: %v", err)
+				}
+				enc.Close()
+				fmt.Print(buf.String())
+			}
+		} else {
+			// For non-compact mode, output each token as a separate mapping
+			for _, token := range tokens {
+				info := formatTokenInfo(token, profuse)
+
+				var buf bytes.Buffer
+				enc := yaml.NewEncoder(&buf)
+				enc.SetIndent(2)
+				if err := enc.Encode([]*TokenInfo{info}); err != nil {
+					enc.Close()
+					return fmt.Errorf("failed to marshal token info: %v", err)
+				}
+				enc.Close()
+				fmt.Print(buf.String())
+			}
+		}
+	}
+
+	return nil
+}
+
+// processTokensUnmarshal uses yaml.Unmarshal for YAML processing
+func processTokensUnmarshal(profuse, compact bool) error {
+	// Read all input from stdin
+	input, err := io.ReadAll(os.Stdin)
+	if err != nil {
+		return fmt.Errorf("failed to read stdin: %v", err)
+	}
+
+	// Split input into documents
+	documents := bytes.Split(input, []byte("---"))
+	firstDoc := true
+
+	for _, doc := range documents {
+		// Skip empty documents
+		if len(bytes.TrimSpace(doc)) == 0 {
+			continue
+		}
+
+		// Add document separator for all documents except the first
+		if !firstDoc {
+			fmt.Println("---")
+		}
+		firstDoc = false
+
+		// For unmarshal mode, use interface{} first to avoid preserving comments
+		var data interface{}
+		if err := yaml.Unmarshal(doc, &data); err != nil {
+			return fmt.Errorf("failed to unmarshal YAML: %v", err)
+		}
+
+		// Convert to yaml.Node for token processing
+		var node yaml.Node
+		if err := yaml.Unmarshal(doc, &node); err != nil {
+			return fmt.Errorf("failed to unmarshal YAML to node: %v", err)
+		}
 
 		tokens := processNodeToTokens(&node, profuse)
 

@@ -43,6 +43,8 @@ func main() {
 
 	// Shared flags
 	longMode := flag.Bool("l", false, "Long (block) formatted output")
+	unmarshalMode := flag.Bool("u", false, "Use Unmarshal instead of Decode for YAML input")
+	marshalMode := flag.Bool("m", false, "Use Marshal instead of Encode for YAML output")
 
 	// Long flag aliases
 	flag.BoolVar(showHelp, "help", false, "Show this help information")
@@ -56,8 +58,21 @@ func main() {
 	flag.BoolVar(eventProfuseMode, "EVENT", false, "Event with line info")
 	flag.BoolVar(nodeMode, "node", false, "Node representation output")
 	flag.BoolVar(longMode, "long", false, "Long (block) formatted output")
+	flag.BoolVar(unmarshalMode, "unmarshal", false, "Use Unmarshal instead of Decode for YAML input")
+	flag.BoolVar(marshalMode, "marshal", false, "Use Marshal instead of Encode for YAML output")
 
 	flag.Parse()
+
+	// Validate flag combinations
+	if *marshalMode && !*yamlMode && !*yamlPreserveMode {
+		fmt.Fprintf(os.Stderr, "Error: -m/--marshal flag only makes sense with YAML output modes (-y/--yaml or -Y/--YAML)\n")
+		os.Exit(1)
+	}
+
+	if *unmarshalMode && *yamlPreserveMode {
+		fmt.Fprintf(os.Stderr, "Error: -u/--unmarshal flag doesn't make sense with preserving mode (-Y/--YAML) since unmarshal mode strips comments and styles\n")
+		os.Exit(1)
+	}
 
 	// Show version and exit
 	if *showVersion {
@@ -93,82 +108,143 @@ func main() {
 	if *eventMode {
 		// Use event formatting mode (compact by default)
 		compact := !*longMode // compact is default, long mode negates it
-		if err := ProcessEvents(false, compact); err != nil {
+		if err := ProcessEvents(false, compact, *unmarshalMode); err != nil {
 			log.Fatal("Failed to process events:", err)
 		}
 	} else if *eventProfuseMode {
 		// Use event formatting mode with profuse output
 		compact := !*longMode // compact is default, long mode negates it
-		if err := ProcessEvents(true, compact); err != nil {
+		if err := ProcessEvents(true, compact, *unmarshalMode); err != nil {
 			log.Fatal("Failed to process events:", err)
 		}
 	} else if *tokenMode {
 		// Use token formatting mode (compact by default)
 		compact := !*longMode // compact is default, long mode negates it
-		if err := ProcessTokens(false, compact); err != nil {
+		if err := ProcessTokens(false, compact, *unmarshalMode); err != nil {
 			log.Fatal("Failed to process tokens:", err)
 		}
 	} else if *tokenProfuseMode {
 		// Use token formatting mode with profuse output
 		compact := !*longMode // compact is default, long mode negates it
-		if err := ProcessTokens(true, compact); err != nil {
+		if err := ProcessTokens(true, compact, *unmarshalMode); err != nil {
 			log.Fatal("Failed to process tokens:", err)
 		}
 	} else if *jsonMode {
 		// Use JSON formatting mode (compact by default)
-		if err := ProcessJSON(false); err != nil {
+		if err := ProcessJSON(false, *unmarshalMode); err != nil {
 			log.Fatal("Failed to process JSON:", err)
 		}
 	} else if *jsonPrettyMode {
 		// Use pretty JSON formatting mode
-		if err := ProcessJSON(true); err != nil {
+		if err := ProcessJSON(true, *unmarshalMode); err != nil {
 			log.Fatal("Failed to process JSON:", err)
 		}
 	} else if *yamlMode {
 		// Use YAML formatting mode (clean by default)
-		if err := ProcessYAML(false); err != nil {
+		if err := ProcessYAML(false, *unmarshalMode, *marshalMode); err != nil {
 			log.Fatal("Failed to process YAML:", err)
 		}
 	} else if *yamlPreserveMode {
 		// Use YAML formatting mode with preserve
-		if err := ProcessYAML(true); err != nil {
+		if err := ProcessYAML(true, *unmarshalMode, *marshalMode); err != nil {
 			log.Fatal("Failed to process YAML:", err)
 		}
 	} else {
 		// Use node formatting mode (default)
-		reader := io.Reader(os.Stdin)
-		dec := yaml.NewDecoder(reader)
-		firstDoc := true
-
-		for {
-			var node yaml.Node
-			err := dec.Decode(&node)
-			if errors.Is(err, io.EOF) {
-				break
+		if *unmarshalMode {
+			// Use Unmarshal mode
+			if err := ProcessNodeUnmarshal(); err != nil {
+				log.Fatal("Failed to process YAML node:", err)
 			}
-			if err != nil {
-				log.Fatal("Failed to load YAML node:", err)
-			}
+		} else {
+			// Use Decode mode (original behavior)
+			reader := io.Reader(os.Stdin)
+			dec := yaml.NewDecoder(reader)
+			firstDoc := true
 
-			// Add document separator for all documents except the first
-			if !firstDoc {
-				fmt.Println("---")
-			}
-			firstDoc = false
+			for {
+				var node yaml.Node
+				err := dec.Decode(&node)
+				if errors.Is(err, io.EOF) {
+					break
+				}
+				if err != nil {
+					log.Fatal("Failed to load YAML node:", err)
+				}
 
-			info := FormatNode(node)
+				// Add document separator for all documents except the first
+				if !firstDoc {
+					fmt.Println("---")
+				}
+				firstDoc = false
 
-			// Use encoder with 2-space indentation
-			var buf bytes.Buffer
-			enc := yaml.NewEncoder(&buf)
-			enc.SetIndent(2)
-			if err := enc.Encode(info); err != nil {
-				log.Fatal("Failed to marshal node info:", err)
+				info := FormatNode(node)
+
+				// Use encoder with 2-space indentation
+				var buf bytes.Buffer
+				enc := yaml.NewEncoder(&buf)
+				enc.SetIndent(2)
+				if err := enc.Encode(info); err != nil {
+					log.Fatal("Failed to marshal node info:", err)
+				}
+				enc.Close()
+				fmt.Print(buf.String())
 			}
-			enc.Close()
-			fmt.Print(buf.String())
 		}
 	}
+}
+
+// ProcessNodeUnmarshal reads YAML from stdin using Unmarshal and outputs node structure
+func ProcessNodeUnmarshal() error {
+	// Read all input from stdin
+	input, err := io.ReadAll(os.Stdin)
+	if err != nil {
+		return fmt.Errorf("failed to read stdin: %v", err)
+	}
+
+	// Split input into documents
+	documents := bytes.Split(input, []byte("---"))
+	firstDoc := true
+
+	for _, doc := range documents {
+		// Skip empty documents
+		if len(bytes.TrimSpace(doc)) == 0 {
+			continue
+		}
+
+		// Add document separator for all documents except the first
+		if !firstDoc {
+			fmt.Println("---")
+		}
+		firstDoc = false
+
+		// For unmarshal mode, use interface{} first to avoid preserving comments
+		var data interface{}
+		if err := yaml.Unmarshal(doc, &data); err != nil {
+			return fmt.Errorf("failed to unmarshal YAML: %v", err)
+		}
+
+		// Convert to yaml.Node for node processing
+		var node yaml.Node
+		if err := yaml.Unmarshal(doc, &node); err != nil {
+			return fmt.Errorf("failed to unmarshal YAML to node: %v", err)
+		}
+
+		info := FormatNode(node)
+
+		// Use encoder with 2-space indentation
+		var buf bytes.Buffer
+		enc := yaml.NewEncoder(&buf)
+		enc.SetIndent(2)
+		if err := enc.Encode(info); err != nil {
+			enc.Close()
+			return fmt.Errorf("failed to marshal node info: %v", err)
+		}
+		enc.Close()
+		fmt.Print(buf.String())
+	}
+
+	return nil
 }
 
 // printHelp displays the help information for the program
@@ -176,9 +252,15 @@ func printHelp() {
 	fmt.Printf(`go-yaml version %s
 
 The 'go-yaml' tool shows how the go.yaml.in/yaml/v4 library handles YAML both
-internally and externally.
+internally and externally. It is a tool for testing and debugging the library.
 
-It reads YAML input text from stdin and writes its results to stdout.
+It reads YAML input text from stdin and writes results to stdout.
+
+The go-yaml API has two different pairs of functions for reading and writing
+YAML: Decode/Encode and Unmarshal/Marshal.
+
+Decode and Encode are used by default. Use -u and -m for Unmarshal and Marshal.
+
 
 Usage:
   go-yaml [options]
@@ -199,6 +281,9 @@ Options:
   -n, --node       Node representation output
 
   -l, --long       Long (block) formatted output
+
+  -u, --unmarshal  Use Unmarshal instead of Decode for YAML input
+  -m, --marshal    Use Marshal instead of Encode for YAML output
 
   -h, --help       Show this help information
   --version        Show version information

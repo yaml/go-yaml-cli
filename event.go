@@ -55,7 +55,15 @@ type EventInfo struct {
 }
 
 // ProcessEvents reads YAML from stdin and outputs event information
-func ProcessEvents(profuse, compact bool) error {
+func ProcessEvents(profuse, compact, unmarshal bool) error {
+	if unmarshal {
+		return processEventsUnmarshal(profuse, compact)
+	}
+	return processEventsDecode(profuse, compact)
+}
+
+// processEventsDecode uses Decoder.Decode for YAML processing
+func processEventsDecode(profuse, compact bool) error {
 	decoder := yaml.NewDecoder(os.Stdin)
 	firstDoc := true
 
@@ -74,6 +82,133 @@ func ProcessEvents(profuse, compact bool) error {
 			fmt.Println("---")
 		}
 		firstDoc = false
+
+		events := processNodeToEvents(&node, profuse)
+
+		if compact {
+			// For compact mode, output each event as a flow style mapping in a sequence
+			for _, event := range events {
+				info := formatEventInfo(event, profuse)
+
+				// Create a YAML node with flow style for the mapping
+				compactNode := &yaml.Node{
+					Kind:  yaml.MappingNode,
+					Style: yaml.FlowStyle,
+				}
+
+				// Add the Event field
+				compactNode.Content = append(compactNode.Content,
+					&yaml.Node{Kind: yaml.ScalarNode, Value: "Event"},
+					&yaml.Node{Kind: yaml.ScalarNode, Value: info.Event})
+
+				// Add other fields if they exist
+				if info.Value != "" {
+					compactNode.Content = append(compactNode.Content,
+						&yaml.Node{Kind: yaml.ScalarNode, Value: "Value"},
+						&yaml.Node{Kind: yaml.ScalarNode, Value: info.Value})
+				}
+				if info.Style != "" {
+					compactNode.Content = append(compactNode.Content,
+						&yaml.Node{Kind: yaml.ScalarNode, Value: "Style"},
+						&yaml.Node{Kind: yaml.ScalarNode, Value: info.Style})
+				}
+				if info.Tag != "" {
+					compactNode.Content = append(compactNode.Content,
+						&yaml.Node{Kind: yaml.ScalarNode, Value: "Tag"},
+						&yaml.Node{Kind: yaml.ScalarNode, Value: info.Tag})
+				}
+				if info.Anchor != "" {
+					compactNode.Content = append(compactNode.Content,
+						&yaml.Node{Kind: yaml.ScalarNode, Value: "Anchor"},
+						&yaml.Node{Kind: yaml.ScalarNode, Value: info.Anchor})
+				}
+				if info.Head != "" {
+					compactNode.Content = append(compactNode.Content,
+						&yaml.Node{Kind: yaml.ScalarNode, Value: "Head"},
+						&yaml.Node{Kind: yaml.ScalarNode, Value: info.Head})
+				}
+				if info.Line != "" {
+					compactNode.Content = append(compactNode.Content,
+						&yaml.Node{Kind: yaml.ScalarNode, Value: "Line"},
+						&yaml.Node{Kind: yaml.ScalarNode, Value: info.Line})
+				}
+				if info.Foot != "" {
+					compactNode.Content = append(compactNode.Content,
+						&yaml.Node{Kind: yaml.ScalarNode, Value: "Foot"},
+						&yaml.Node{Kind: yaml.ScalarNode, Value: info.Foot})
+				}
+				if info.Pos != "" {
+					compactNode.Content = append(compactNode.Content,
+						&yaml.Node{Kind: yaml.ScalarNode, Value: "Pos"},
+						&yaml.Node{Kind: yaml.ScalarNode, Value: info.Pos})
+				}
+
+				var buf bytes.Buffer
+				enc := yaml.NewEncoder(&buf)
+				enc.SetIndent(2)
+				if err := enc.Encode([]*yaml.Node{compactNode}); err != nil {
+					enc.Close()
+					return fmt.Errorf("failed to marshal compact event info: %v", err)
+				}
+				enc.Close()
+				fmt.Print(buf.String())
+			}
+		} else {
+			// For non-compact mode, output each event as a separate mapping
+			for _, event := range events {
+				info := formatEventInfo(event, profuse)
+
+				var buf bytes.Buffer
+				enc := yaml.NewEncoder(&buf)
+				enc.SetIndent(2)
+				if err := enc.Encode([]*EventInfo{info}); err != nil {
+					enc.Close()
+					return fmt.Errorf("failed to marshal event info: %v", err)
+				}
+				enc.Close()
+				fmt.Print(buf.String())
+			}
+		}
+	}
+
+	return nil
+}
+
+// processEventsUnmarshal uses yaml.Unmarshal for YAML processing
+func processEventsUnmarshal(profuse, compact bool) error {
+	// Read all input from stdin
+	input, err := io.ReadAll(os.Stdin)
+	if err != nil {
+		return fmt.Errorf("failed to read stdin: %v", err)
+	}
+
+	// Split input into documents
+	documents := bytes.Split(input, []byte("---"))
+	firstDoc := true
+
+	for _, doc := range documents {
+		// Skip empty documents
+		if len(bytes.TrimSpace(doc)) == 0 {
+			continue
+		}
+
+		// Add document separator for all documents except the first
+		if !firstDoc {
+			fmt.Println("---")
+		}
+		firstDoc = false
+
+		// For unmarshal mode, use interface{} first to avoid preserving comments
+		var data interface{}
+		if err := yaml.Unmarshal(doc, &data); err != nil {
+			return fmt.Errorf("failed to unmarshal YAML: %v", err)
+		}
+
+		// Convert to yaml.Node for event processing
+		var node yaml.Node
+		if err := yaml.Unmarshal(doc, &node); err != nil {
+			return fmt.Errorf("failed to unmarshal YAML to node: %v", err)
+		}
 
 		events := processNodeToEvents(&node, profuse)
 
