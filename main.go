@@ -14,7 +14,7 @@ import (
 	"os"
 )
 
-const version = "3.0.3.1"
+const version = "4.0.0.1"
 
 // main reads YAML from stdin, parses it, and outputs the node structure
 func main() {
@@ -175,11 +175,13 @@ func main() {
 func printHelp() {
 	fmt.Printf(`go-yaml version %s
 
-A tool to show how go.yaml.in/yaml/v4 handles YAML both internally and
-externally.
+The 'go-yaml' tool shows how the go.yaml.in/yaml/v4 library handles YAML both
+internally and externally.
+
+It reads YAML input text from stdin and writes its results to stdout.
 
 Usage:
-  go-yaml [options] < input.yaml
+  go-yaml [options]
 
 Options:
   -y, --yaml       YAML encoding output
