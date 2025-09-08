@@ -1,8 +1,8 @@
 diff --git a/yaml.go b/yaml.go
-index 15c71fa..ca613e5 100644
+index ac61cbe..d654dff 100644
 --- a/yaml.go
 +++ b/yaml.go
-@@ -810,3 +810,132 @@ func formatEvent(e *yaml_event_t) string {
+@@ -899,3 +899,131 @@ func formatEvent(e *yamlEvent) string {
  	}
  	return b.String()
  }
@@ -18,8 +18,8 @@ index 15c71fa..ca613e5 100644
 +	EndCol    int
 +}
 +
-+// Convert a yaml_scalar_style_t to a string representation
-+func scalarStyleToString(style yaml_scalar_style_t) string {
++// Convert a yamlScalarStyle to a string representation
++func scalarStyleToString(style yamlScalarStyle) string {
 +	switch style {
 +	case yaml_PLAIN_SCALAR_STYLE:
 +		return "Plain"
@@ -38,18 +38,17 @@ index 15c71fa..ca613e5 100644
 +
 +// Parser provides access to the internal YAML parser
 +type Parser struct {
-+	parser yaml_parser_t
++	parser yamlParser
 +	done   bool
 +}
 +
 +// NewParser creates a new YAML parser reading from the given reader
 +func NewParser(reader io.Reader) (*Parser, error) {
-+	var p Parser
-+	if !yaml_parser_initialize(&p.parser) {
-+		return nil, fmt.Errorf("failed to initialize YAML parser")
++	p := &Parser{
++		parser: newYAMLParser(),
 +	}
-+	yaml_parser_set_input_reader(&p.parser, reader)
-+	return &p, nil
++	p.parser.setInputReader(reader)
++	return p, nil
 +}
 +
 +// Next returns the next token in the YAML stream
@@ -58,8 +57,8 @@ index 15c71fa..ca613e5 100644
 +		return nil, nil
 +	}
 +
-+	var yamlToken yaml_token_t
-+	if !yaml_parser_scan(&p.parser, &yamlToken) {
++	var yamlToken yamlToken
++	if !p.parser.scan(&yamlToken) {
 +		if p.parser.error != yaml_NO_ERROR {
 +			return nil,
 +				fmt.Errorf("parser error: %v", p.parser.problem)
@@ -133,5 +132,5 @@ index 15c71fa..ca613e5 100644
 +
 +// Close releases the parser resources
 +func (p *Parser) Close() {
-+	yaml_parser_delete(&p.parser)
++	p.parser.delete()
 +}
