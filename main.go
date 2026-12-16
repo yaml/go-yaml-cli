@@ -304,7 +304,7 @@ func main() {
 			args = append(args, "--")
 			args = append(args, flag.Args()...)
 		}
-		_, version := currentVersions()
+		version, _ := currentVersions()
 		if err := tui.Start(args, tui.StartOptions{
 			Version: version, UseHomeTemplate: *useTUI, OutputFormats: outputFormats,
 			DefaultConfig: defaultConfig,
