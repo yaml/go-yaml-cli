@@ -36,6 +36,8 @@ Use `make test`, `make fmt`, `make lint`, and `make tidy` for CLI development.
 Use `make cli-workspace` before running Go directly with
 `GOWORK="$PWD/.cache/cli-work/go.work"`.
 Use `make web`, `make cli-serve`, and `make test-web` for the browser TUI.
+`make clean` preserves the saved TUI session in `.go-yaml.yaml`.
+`make distclean` removes that session along with the build caches.
 Configured plugin builds and site publication run from the library repository.
 Standalone module installation and CLI release automation are deferred.
 

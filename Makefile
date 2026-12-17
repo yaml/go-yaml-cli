@@ -32,7 +32,10 @@ WEB-CACHE := .cache/web
 WEB-TUI = "$$(GOWORK="$(WORK)" go list -m -f '{{.Dir}}' github.com/climit-cc/climit)/web"
 GOLANGCI-LINT-VERSION ?= v2.14.0
 LINTER := $(LOCAL-BIN)/golangci-lint-$(GOLANGCI-LINT-VERSION)
-MAKES-CLEAN := go-yaml .go-yaml.yaml .cache/cli-work .cache/web/site .cache/web/test-results
+MAKES-CLEAN := go-yaml .cache/cli-work .cache/web/site .cache/web/test-results
+
+distclean::
+	$(RM) .go-yaml.yaml
 
 cli-workspace: $(GO)
 	bash util/cli-workspace
