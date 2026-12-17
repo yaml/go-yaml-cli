@@ -3,7 +3,7 @@ module go.yaml.in/yaml/v4/cmd/go-yaml
 go 1.26.0
 
 require (
-	github.com/climit-cc/climit v0.2.3
+	github.com/climit-cc/climit v0.2.4
 	go.yaml.in/yaml/v4 v4.0.1-0.20261125180416-e04af091e330
 )
 
@@ -19,6 +19,7 @@ require (
 	github.com/charmbracelet/x/windows v0.2.2 // indirect
 	github.com/clipperhouse/displaywidth v0.11.0 // indirect
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
+	github.com/dustin/go-humanize v1.1.0 // indirect
 	github.com/lucasb-eyer/go-colorful v1.4.1 // indirect
 	github.com/mattn/go-runewidth v0.0.31 // indirect
 	github.com/muesli/cancelreader v0.2.2 // indirect
