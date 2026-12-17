@@ -404,8 +404,8 @@ See [the browser guide](web/README.md) for configuration, publishing, and tests.
 
 ## Sharing sessions
 
-Use `[Share]` beside `[Help]` to generate and copy a session URL.
-In the terminal, `[Web]` opens the current session in your default browser
+Use `[↑]` or **Share URL** in the task menu to copy a session URL.
+In the terminal, `[↗]` or **Browser view** opens the session in your browser
 using `xdg-open` on Linux or `open` on macOS.
 You can click it or use Tab and Enter/Space.
 If opening fails, use Share to copy the URL instead.

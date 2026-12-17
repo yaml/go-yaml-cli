@@ -148,7 +148,7 @@ Help and Options still fill the terminal area and have a Close button.
 
 ## Share sessions
 
-Click `[Share]` beside `[Help]` to copy a snapshot URL.
+Use `[↑]` or **Share URL** in the task menu to copy a snapshot URL.
 The status line confirms copying; a URL preview opens if copying fails.
 Paste a share URL by itself into INPUT to load it in the browser or terminal.
 Opening the URL in a browser loads it ahead of locally saved state.

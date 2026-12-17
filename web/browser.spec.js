@@ -29,6 +29,7 @@ async function editSession(page, source) {
 test('shared CLI, processing, editor, persistence and tab rendering', async ({page}) => {
   const errors = []; page.on('pageerror', error => errors.push(error.message));
   await open(page);
+  await expect(page.getByRole('navigation', {name: 'CLI actions'}).getByRole('button')).toHaveCount(4);
   await key(page, '\x0c\x0c'); // focus input, then clear
   await action(page, 'paste', 'a:\n');
   await expect.poll(() => screen(page)).toContain('a:');
@@ -145,7 +146,7 @@ test('share links load across browser and native conversions', async ({page}) =>
   await editSession(page, 'layout: columns\nlive: true\ninput: "who: *USER\\n"\noutputs:\n  1:\n    plugins:\n      alias-data:\n        env: true\n    format: yaml\n');
   await expect.poll(() => screen(page)).toContain('who: yaml');
   await action(page, 'share');
-  await expect.poll(() => screen(page)).toContain('[Share]  Share URL copied');
+  await expect.poll(() => screen(page)).toContain('[↑]  Share URL copied');
   await expect.poll(() => screen(page)).toContain('OUTPUT-1');
   const link = await page.evaluate(() => navigator.clipboard.readText());
   expect(new URL(link).pathname).toBe('/go-yaml/tui/');
@@ -174,6 +175,6 @@ test('share links load across browser and native conversions', async ({page}) =>
   await expect.poll(() => new URL(page.url()).hash).toBe('');
   expect(new URL(page.url()).searchParams.has('refresh')).toBe(false);
   await action(page, 'paste', nativeLink);
-  await expect.poll(() => screen(page)).toContain('[Share]  Imported');
+  await expect.poll(() => screen(page)).toContain('[↑]  Share URL imported');
   await expect.poll(() => screen(page)).toContain('who: yaml');
 });

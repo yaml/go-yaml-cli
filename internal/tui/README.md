@@ -436,11 +436,11 @@ clipboard behavior, and filesystem/environment limitations.
 
 ## Sharing sessions
 
-Use `[Share]` at the end of the header to generate and copy a session URL.
+Use `[↑]` or **Share URL** in the task menu to copy a session URL.
 The notice next to it confirms actions such as copying settings, loading and
 writing settings files, resetting options, clearing input, and changing layouts.
 Notices use the status line when the header is too narrow.
-In the terminal, `[Web]` opens the current session in your default browser
+In the terminal, `[↗]` or **Browser view** opens the session in your browser
 using `xdg-open` on Linux or `open` on macOS.
 You can click it or use Tab and Enter/Space.
 If opening fails, use Share to copy the URL instead.

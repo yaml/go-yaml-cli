@@ -4,6 +4,18 @@ climit: v0.2.0
 # Application name displayed in the TUI and used as the session version key.
 title: go-yaml
 
+# Full content of the About dialog.
+about: |
+  This is the go-yaml CLI's Terminal UI (TUI) for
+  visually interacting with the 'go-yaml' CLI.
+
+  Edit input and compare command outputs in real time.
+
+  See also:
+  * https://github.com/yaml/go-yaml/
+  * https://github.com/yaml/go-yaml-cli/
+  * https://climit.cc
+
 # How CLImiT reads CLI arguments and builds pane commands and previews.
 command:
   # Flag names that take a value, with the leading dashes removed.
@@ -105,10 +117,11 @@ panel-hints:
 panels:
   # Workspace-wide settings and the action to reset the session.
   global:
-  - {field: live, label: Live run, terminal-only: true}
-  - {field: mouse, label: Mouse support, gap: true, terminal-only: true}
   - {field: layout, label: Layout, gap: true}
+  - {field: input-icons, label: Input icons, gap: true}
   - {field: layover, label: Modal layover, gap: true}
+  - {field: mouse, label: Mouse support, gap: true, terminal-only: true}
+  - {field: live, label: Live run, gap: true, terminal-only: true}
   - {field: reset, label: Full Reset, gap: true}
 
   # Settings and actions for the focused output pane.
@@ -367,6 +380,9 @@ shortcuts:
 
   # Suspend the terminal TUI.
   suspend: ctrl+z
+
+# Default file extensions for Browse files in the terminal Open dialog.
+open-filters: [.yaml, .yml, .ys, .json]
 
 # Example text for the initial workspace input.
 input: |
@@ -668,18 +684,9 @@ session:
 # to the TUI. icon selects a browser icon. input-only limits visibility to
 # the input pane's editing context.
 toolbar:
-- label: Option settings
-  key: o
-  icon: options
 - label: Next layout
   key: n
   icon: layout
 - label: Open pane in editor
   key: v
   icon: edit
-- label: Maximize pane
-  key: x
-  icon: maximize
-- label: Show CLI command
-  key: s
-  icon: command
